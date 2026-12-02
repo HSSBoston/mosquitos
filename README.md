@@ -54,7 +54,5 @@ This work evaluates the identified data sources in terms of their variables and 
 
 
 ## Presentations
-- Presented at [AnimalHack 2026](https://animalhack2026.devpost.com/) 
-
-- [Scoping and Integrating Public Datasets for Mosquito-Borne Disease Surveillance](https://github.com/HSSBoston/mosquitos), Excellence in Research Award, AnimalHack 2026, September 2026. 
+- Presented at [AnimalHack 2026](https://animalhack2026.devpost.com/) and won the Excellence in Research Award, September 2026. 
 
