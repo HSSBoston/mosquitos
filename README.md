@@ -48,9 +48,7 @@ This work evaluates the identified data sources in terms of their variables and 
     - Land Cover
 
 
-<!--
 ## Publications
--->
 
 
 ## Presentations
