@@ -185,8 +185,8 @@ def getAnalysisData(mosData: pd.DataFrame):
     if (analysisData["precipSum14d"] < 0).any():
         raise ValueError("Negative precipitation values found.")
 
-    analysisData["logPrecip"] = np.log1p(
-        analysisData["precipSum14d"]
+    analysisData["logPrecip"] = np.log10(
+        analysisData["precipSum14d"] + 1
     )
 
     # Standardize the three environmental predictors.
@@ -409,9 +409,11 @@ if __name__ == "__main__":
 
     print(summaryDf.loc[:, displayColumns].round(4).to_string(index=False))
 
-    summaryDf.to_csv(    OUTPUT_DIR / "neon-mosquito-model-comparison.csv",   index=False)
-    coefficientDf.to_csv(OUTPUT_DIR / "neon-mosquito-model-coefficients.csv", index=False)
+    summaryDf.to_csv(     OUTPUT_DIR / "neon-mosquito-model-comparison.csv", index=False )
+    coefficientDf.to_csv( OUTPUT_DIR / "neon-mosquito-model-coefficients.csv", index=False )
 
     fig = makeFigure(analysisDf, summaryDf, fittedData)
+
+    fig.savefig(OUTPUT_DIR / "Figure-3.pdf")
     fig.savefig(OUTPUT_DIR / "Figure-3.png", dpi=600)
     plt.show()
