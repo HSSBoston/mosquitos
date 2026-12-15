@@ -409,11 +409,9 @@ if __name__ == "__main__":
 
     print(summaryDf.loc[:, displayColumns].round(4).to_string(index=False))
 
-    summaryDf.to_csv(     OUTPUT_DIR / "neon-mosquito-model-comparison.csv", index=False )
-    coefficientDf.to_csv( OUTPUT_DIR / "neon-mosquito-model-coefficients.csv", index=False )
+    summaryDf.to_csv(    OUTPUT_DIR / "neon-mosquito-model-comparison.csv",   index=False)
+    coefficientDf.to_csv(OUTPUT_DIR / "neon-mosquito-model-coefficients.csv", index=False)
 
     fig = makeFigure(analysisDf, summaryDf, fittedData)
-
-    fig.savefig(OUTPUT_DIR / "Figure-3.pdf")
     fig.savefig(OUTPUT_DIR / "Figure-3.png", dpi=600)
     plt.show()
