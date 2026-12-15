@@ -324,117 +324,66 @@ def fitModels(analysisData: pd.DataFrame):
     return summaryData, coefficientData, fittedData
 
 
+# Keep the original 13:8 aspect ratio at any export size.
+FIGURE_WIDTH = 15.6
+AXIS_LABEL_SIZE = 19
+TICK_LABEL_SIZE = 15
+MODEL_LABEL_SIZE = 20
+STAT_LABEL_SIZE = 16
+MODEL_COLORS = {
+    "T":         "#D55E00",
+    "H":         "#009E73",
+    "P":         "#08306B",
+    "T + H":     "#977000",
+    "T + P":     "#A33665",
+    "T + H + P": "#6A3D9A",
+}
+
+
 def makeFigure(
     analysisData: pd.DataFrame,
     summaryData: pd.DataFrame,
     fittedData: dict):
 
     fig, axes = plt.subplots(
-        2,
-        3,
-        figsize=(13, 8),
-        sharex=True,
-        sharey=True
-    )
-
-    axes = axes.ravel()
-
+        2, 3, figsize=(FIGURE_WIDTH, FIGURE_WIDTH * 8 / 13),
+        sharex=True, sharey=True)
     observedLog = analysisData["logAbundance"]
 
-    # Use the same axes in every panel.
-    allValues = [ observedLog.to_numpy() ]
+    # Give all six models identical limits on both axes.
+    values = np.concatenate([observedLog.to_numpy()] +
+                            [v.to_numpy() for v in fittedData.values()])
+    padding = (values.max() - values.min()) * 0.05
+    limits = (values.min() - padding, values.max() + padding)
+    results = summaryData.set_index("model")
 
-    for fittedValues in fittedData.values():
-        allValues.append(
-            fittedValues.to_numpy()
-        )
-
-    axisMin = min(
-        values.min()
-        for values in allValues
-    )
-
-    axisMax = max(
-        values.max()
-        for values in allValues
-    )
-
-    axisPadding = (axisMax - axisMin) * 0.05
-    axisMin -= axisPadding
-    axisMax += axisPadding
-
-    panelLabels = ["A", "B", "C", "D", "E", "F"]
-
-    for ax, panelLabel, (modelName, _) in zip(
-        axes,
-        panelLabels,
-        MODEL_SPECS):
-
-        fittedValues = fittedData[modelName]
-
-        resultRow = summaryData.loc[
-            summaryData["model"] == modelName
-        ].iloc[0]
-
-        ax.scatter(
-            fittedValues,
-            observedLog,
-            s=32,
-            alpha=0.7,
-            color="0.15"
-        )
-
-        # Fitted regression line.
-#         slope, intercept = np.polyfit(
-#             fittedValues,
-#             observedLog,
-#             1
-#         )
-# 
-#         xLine = np.linspace(
-#             fittedValues.min(),
-#             fittedValues.max(),
-#             100
-#         )
-# 
-#         yLine = intercept + slope * xLine
-# 
-#         ax.plot(
-#             xLine,
-#             yLine,
-#             linewidth=1.2,
-#             color="0.15",
-#             linestyle="--"
-#         )
-        
-        # 1:1 reference line, not a fitted regression line.
-        ax.plot([axisMin, axisMax], [axisMin, axisMax],
-                linewidth=1.0, linestyle="--", color="0.65")
-
-        ax.text(0.05, 0.95,
-#                 f"{panelLabel}  {modelName}\n"
-                f"{modelName}\n"
-                f"Spearman ρ = {resultRow['spearmanRho']:.3f}\n"
-#                 f"R² = {resultRow['rSquared']:.2f}\n"
-#                 f"Adjusted R² = {resultRow['adjustedRSquared']:.2f}\n"
-                f"n = {int(resultRow['n'])}",
-                transform=ax.transAxes,
-                ha="left", va="top")
-
-        ax.set_xlim(axisMin, axisMax)
-        ax.set_ylim(axisMin, axisMax)
-
+    for ax, (modelName, _) in zip(axes.flat, MODEL_SPECS):
+        color = MODEL_COLORS[modelName]
+        row = results.loc[modelName]
+        ax.plot(limits, limits, linewidth=1.3, linestyle="--",
+                color="0.62", zorder=1)
+        ax.scatter(fittedData[modelName], observedLog, s=50, alpha=0.82,
+                   color=color, edgecolors="white", linewidths=0.45, zorder=2)
+        ax.set(xlim=limits, ylim=limits)
+        ax.tick_params(labelsize=TICK_LABEL_SIZE)
         ax.spines["top"].set_visible(False)
         ax.spines["right"].set_visible(False)
 
-    fig.supxlabel("Fitted mosquito abundance\n"
-                  "log10(abundance24h + 1)")
+        # Reserve a header above the points so no annotation hides data.
+        ax.text(0, 1.035, modelName, transform=ax.transAxes,
+                fontsize=MODEL_LABEL_SIZE, fontweight="bold", va="bottom")
+        ax.text(1, 1.035,
+                f"ρ = {row['spearmanRho']:.3f}    n = {int(row['n'])}",
+                transform=ax.transAxes, ha="right", va="bottom",
+                fontsize=STAT_LABEL_SIZE)
 
-    fig.supylabel("Observed mosquito abundance\n"
-                  "log10(abundance24h + 1)")
-
-    fig.tight_layout()
-
+    scale = r"$\log_{10}(\mathrm{abundance}_{24\,\mathrm{h}} + 1)$"
+    fig.supxlabel("Fitted mosquito abundance\n" + scale,
+                  fontsize=AXIS_LABEL_SIZE, x=0.55, y=0.012)
+    fig.supylabel("Observed mosquito abundance\n" + scale,
+                  fontsize=AXIS_LABEL_SIZE, x=0.009, y=0.54)
+    fig.subplots_adjust(left=0.099, right=0.988, bottom=0.140, top=0.93,
+                        wspace=0.10, hspace=0.24)
     return fig
 
 
@@ -465,4 +414,6 @@ if __name__ == "__main__":
 
     fig = makeFigure(analysisDf, summaryDf, fittedData)
 
+    fig.savefig(OUTPUT_DIR / "Figure-3.pdf")
+    fig.savefig(OUTPUT_DIR / "Figure-3.png", dpi=600)
     plt.show()
