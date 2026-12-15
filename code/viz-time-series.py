@@ -142,8 +142,10 @@ def makeFigure(envData: pd.DataFrame, mosData: pd.DataFrame):
 
     if USE_LOG_ABUNDANCE:
         axMos.set_yscale("symlog", linthresh=10)
+    else:
+        axMos.set_yticks([0, 1000, 2000, 3000])
 
-    axMos.set_ylabel("Mosquitoes\nper plot (24 h)")
+    axMos.set_ylabel("Mosquito\nabundance (24h)")
 
 
     # Temperature panel
@@ -197,6 +199,17 @@ def makeFigure(envData: pd.DataFrame, mosData: pd.DataFrame):
         panelIndex += 1
 
         validPrecip = envData["precipBulk"].notna()
+
+        # Shade consecutive missing days to the edges of the daily bars.
+        # Recorded zeros remain unshaded.
+        dates = pd.date_range(START_DATE, END_DATE, freq="D")
+        missing = envData.set_index("date")["precipBulk"].reindex(dates).isna()
+        starts = dates[missing & ~missing.shift(1, fill_value=False)]
+        ends = dates[missing & ~missing.shift(-1, fill_value=False)]
+        halfDay = pd.Timedelta(hours=12)
+        for start, end in zip(starts, ends):
+            axPrecip.axvspan(start - halfDay, end + halfDay,
+                             facecolor="0.86", edgecolor="none", zorder=-1)
 
         axPrecip.bar(
             envData.loc[validPrecip, "date"],
