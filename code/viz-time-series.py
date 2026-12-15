@@ -6,6 +6,11 @@ import pandas as pd
 START_DATE = "2017-01-01"
 END_DATE   = "2024-12-31"
 
+FIGURE_WIDTH = 18
+AXIS_LABEL_SIZE = 18
+TICK_LABEL_SIZE = 15
+LEGEND_SIZE = 15
+
 TEMP     = True
 PRECIP   = True
 HUMIDITY = True
@@ -91,7 +96,7 @@ def addYearGuides(ax, startYear: int, endYear: int):
         ax.axvline(
             pd.Timestamp(f"{year}-01-01"),
             linewidth=0.8,
-            alpha=0.45)
+            color="0.83", zorder=0)
 
 
 def makeFigure(envData: pd.DataFrame, mosData: pd.DataFrame):
@@ -103,9 +108,9 @@ def makeFigure(envData: pd.DataFrame, mosData: pd.DataFrame):
     fig, axes = plt.subplots(
         panelCount,
         1,
-        figsize=(14, 2.3 * panelCount + 1.5),
+        figsize=(FIGURE_WIDTH, 2.3 * panelCount + 1.5),
         sharex=True,
-        gridspec_kw={"hspace": 0.08} )
+        gridspec_kw={"hspace": 0.14} )
 
     if panelCount == 1:
         axes = [axes]
@@ -115,7 +120,7 @@ def makeFigure(envData: pd.DataFrame, mosData: pd.DataFrame):
     panelIndex = 0
 
     # Mosquito abundance panel
-    
+
     axMos = axes[panelIndex]
     panelIndex += 1
 
@@ -139,7 +144,7 @@ def makeFigure(envData: pd.DataFrame, mosData: pd.DataFrame):
     if USE_LOG_ABUNDANCE:
         axMos.set_yscale("symlog", linthresh=10)
 
-    axMos.set_ylabel("Mosquito\nabundance24h")
+    axMos.set_ylabel("Mosquitoes\nper plot (24 h)")
 
 
     # Temperature panel
@@ -148,29 +153,23 @@ def makeFigure(envData: pd.DataFrame, mosData: pd.DataFrame):
         axTemp = axes[panelIndex]
         panelIndex += 1
 
-        validTemp = envData["tempMean"].notna()
-
         axTemp.plot(
-            envData.loc[validTemp, "date"],
-            envData.loc[validTemp, "tempMean"],
+            envData["date"],
+            envData["tempMean"],
             linewidth=0.8,
-            alpha=0.45,
+            alpha=0.65,
             color="0.55",
             label="Daily mean")
 
         if SHOW_TEMP_ROLLING_MEAN:
-            validRolling = envData["tempMeanRolling"].notna()
-
             axTemp.plot(
-                envData.loc[validRolling, "date"],
-                envData.loc[validRolling, "tempMeanRolling"],
+                envData["date"],
+                envData["tempMeanRolling"],
                 linewidth=1.5,
                 color="0.10",
                 label=f"{ROLLING_WINDOW}-day mean")
 
-            axTemp.legend(loc="upper left", frameon=False)
-
-        axTemp.set_ylabel("Temp\n(°C)")
+        axTemp.set_ylabel("Temperature\n(°C)")
 
     # Relative humidity panel
 
@@ -178,27 +177,21 @@ def makeFigure(envData: pd.DataFrame, mosData: pd.DataFrame):
         axHumidity = axes[panelIndex]
         panelIndex += 1
 
-        validHumidity = envData["rhMean"].notna()
-
         axHumidity.plot(
-            envData.loc[validHumidity, "date"],
-            envData.loc[validHumidity, "rhMean"],
+            envData["date"],
+            envData["rhMean"],
             linewidth=0.8,
-            alpha=0.45,
+            alpha=0.65,
             color="0.55",
             label="Daily mean")
 
         if SHOW_HUMIDITY_ROLLING_MEAN:
-            validRolling = envData["rhMeanRolling"].notna()
-
             axHumidity.plot(
-                envData.loc[validRolling, "date"],
-                envData.loc[validRolling, "rhMeanRolling"],
+                envData["date"],
+                envData["rhMeanRolling"],
                 linewidth=1.5,
                 color="0.10",
                 label=f"{ROLLING_WINDOW}-day mean")
-
-            axHumidity.legend(loc="upper left", frameon=False)
 
         axHumidity.set_ylabel("Relative\nhumidity (%)")
 
@@ -215,14 +208,17 @@ def makeFigure(envData: pd.DataFrame, mosData: pd.DataFrame):
             envData.loc[validPrecip, "precipBulk"],
             width=1.0,
             align="center",
-            color="0.55",
-            alpha=0.9)
+            color="0.34",
+            alpha=0.95)
 
-        axPrecip.set_ylabel("Precip\n(mm)")
+        axPrecip.set_ylabel("Precipitation\n(mm)")
 
     # Shared formatting
 
     for ax in axes:
+        ax.tick_params(labelsize=TICK_LABEL_SIZE)
+        ax.yaxis.label.set_size(AXIS_LABEL_SIZE)
+        ax.yaxis.labelpad = 10
         addYearGuides(ax, startYear, endYear)
 
         ax.set_xlim(pd.Timestamp(START_DATE), pd.Timestamp(END_DATE))
@@ -230,12 +226,22 @@ def makeFigure(envData: pd.DataFrame, mosData: pd.DataFrame):
         ax.spines["top"].set_visible(False)
         ax.spines["right"].set_visible(False)
 
-    axes[-1].set_xlabel("Date")
+    axes[-1].set_xlabel("Date", fontsize=AXIS_LABEL_SIZE)
     axes[-1].xaxis.set_major_locator( mdates.YearLocator() )
     axes[-1].xaxis.set_major_formatter( mdates.DateFormatter("%Y") )
 
     fig.align_ylabels(axes)
-    fig.tight_layout()
+    # A single key keeps the temperature and humidity data visible.
+    handles = {}
+    for ax in axes:
+        lines, labels = ax.get_legend_handles_labels()
+        handles.update(zip(labels, lines))
+    if handles:
+        fig.legend(list(handles.values()), list(handles), loc="upper center",
+                   ncol=len(handles), frameon=False, fontsize=LEGEND_SIZE,
+                   borderaxespad=0.25)
+    fig.subplots_adjust(left=0.107, right=0.988, bottom=0.087,
+                        top=0.935 if handles else 0.98)
 
     return fig
 
@@ -248,7 +254,7 @@ if __name__ == "__main__":
 
     fig.savefig(
         OUTPUT_DIR / "neon-seasonal-mosquito-weather-timeseries.png",
-        dpi=600,
-        bbox_inches="tight")
+        dpi=600)
+    fig.savefig(OUTPUT_DIR / "neon-seasonal-mosquito-weather-timeseries.pdf")
 
     plt.show()
