@@ -29,7 +29,7 @@ def readNeonFile(path: Path, pattern: str, *, required: bool):
 
     return pd.read_csv(files[0])
 
-def getMonthlySummary(path:Path):
+def getMonthlyData(path: Path):
     trappingData  = readNeonFile(path, "*mos_trapping*.csv", required=True)
     sortingData   = readNeonFile(path, "*mos_sorting*.csv",  required=False)
     idData        = readNeonFile(path, "*mos_expertTaxonomistIDProcessed*.csv", required=False)
@@ -170,6 +170,10 @@ def getMonthlySummary(path:Path):
     sampledData["isDay"]   = sampledData["nightOrDay"].eq("day")
     sampledData["isNight"] = sampledData["nightOrDay"].eq("night")
 
+    return sampledData
+
+
+def getEventSummary(sampledData: pd.DataFrame):
     # Combine day + night samples for each plot within each event.
     # Example output:
     #     eventID  plotID  eventStart estimatedMosquitoes totalTrapHours dayCount nightCount 
@@ -231,21 +235,20 @@ def getSummary(path:Path):
     
     if not directories: raise FileNotFoundError(f"No NEON monthly directories found in: {path}")
     
-    summaries = [getMonthlySummary(directory) for directory in directories]
-    print( f"{len(summaries)}-month data were inspected.")
-    
-    return pd.concat(summaries, ignore_index=True).sort_values("eventStart").reset_index(drop=True)
+    # A single event can span two monthly files. Check plot completeness
+    # only after gathering all trapping intervals for each event.
+    monthlyData = [getMonthlyData(directory) for directory in directories]
+    print(f"Inspected data from {len(monthlyData)} months.")
+
+    sampledData = pd.concat(monthlyData, ignore_index=True)
+    if "uid" in sampledData.columns:
+        duplicate = sampledData["uid"].notna() & sampledData["uid"].duplicated()
+        sampledData = sampledData.loc[~duplicate].copy()
+
+    return getEventSummary(sampledData)
 
 
 if __name__ == "__main__":
-#     targetDir = DATA_DIR / "NEON.D01.HARV.DP1.10043.001.2024-07.expanded.20260123T000749Z.RELEASE-2026"
-#     targetDir = DATA_DIR / "NEON.D01.HARV.DP1.10043.001.2018-04.expanded.20260123T000749Z.RELEASE-2026"
-    targetDir = DATA_DIR / "NEON.D01.HARV.DP1.10043.001.2018-05.expanded.20260123T000749Z.RELEASE-2026"
-    
-    summaryDf = getMonthlySummary(targetDir)
-    print( summaryDf.to_string(index=False) )
-    summaryDf.to_csv(OUTPUT_DIR / "neon-mos-abundance-by-event-single-mo.csv", index=False)
-    
     combinedDf = getSummary(DATA_DIR)
     print( combinedDf.to_string(index=False) )
     combinedDf.to_csv(OUTPUT_DIR / "neon-mos-abundance-by-event-multiple-mo.csv", index=False)
