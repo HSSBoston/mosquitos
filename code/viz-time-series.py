@@ -9,7 +9,6 @@ END_DATE   = "2024-12-31"
 FIGURE_WIDTH = 18
 AXIS_LABEL_SIZE = 18
 TICK_LABEL_SIZE = 15
-LEGEND_SIZE = 15
 
 TEMP     = True
 PRECIP   = True
@@ -158,16 +157,14 @@ def makeFigure(envData: pd.DataFrame, mosData: pd.DataFrame):
             envData["tempMean"],
             linewidth=0.8,
             alpha=0.65,
-            color="0.55",
-            label="Daily mean")
+            color="0.55")
 
         if SHOW_TEMP_ROLLING_MEAN:
             axTemp.plot(
                 envData["date"],
                 envData["tempMeanRolling"],
                 linewidth=1.5,
-                color="0.10",
-                label=f"{ROLLING_WINDOW}-day mean")
+                color="0.10")
 
         axTemp.set_ylabel("Temperature\n(°C)")
 
@@ -182,16 +179,14 @@ def makeFigure(envData: pd.DataFrame, mosData: pd.DataFrame):
             envData["rhMean"],
             linewidth=0.8,
             alpha=0.65,
-            color="0.55",
-            label="Daily mean")
+            color="0.55")
 
         if SHOW_HUMIDITY_ROLLING_MEAN:
             axHumidity.plot(
                 envData["date"],
                 envData["rhMeanRolling"],
                 linewidth=1.5,
-                color="0.10",
-                label=f"{ROLLING_WINDOW}-day mean")
+                color="0.10")
 
         axHumidity.set_ylabel("Relative\nhumidity (%)")
 
@@ -231,17 +226,8 @@ def makeFigure(envData: pd.DataFrame, mosData: pd.DataFrame):
     axes[-1].xaxis.set_major_formatter( mdates.DateFormatter("%Y") )
 
     fig.align_ylabels(axes)
-    # A single key keeps the temperature and humidity data visible.
-    handles = {}
-    for ax in axes:
-        lines, labels = ax.get_legend_handles_labels()
-        handles.update(zip(labels, lines))
-    if handles:
-        fig.legend(list(handles.values()), list(handles), loc="upper center",
-                   ncol=len(handles), frameon=False, fontsize=LEGEND_SIZE,
-                   borderaxespad=0.25)
     fig.subplots_adjust(left=0.107, right=0.988, bottom=0.087,
-                        top=0.935 if handles else 0.98)
+                        top=0.98)
 
     return fig
 
