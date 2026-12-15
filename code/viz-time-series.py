@@ -6,8 +6,8 @@ import pandas as pd
 START_DATE = "2017-01-01"
 END_DATE   = "2024-12-31"
 
-TEMP = True
-PRECIP = True
+TEMP     = True
+PRECIP   = True
 HUMIDITY = True
 
 SHOW_TEMP_ROLLING_MEAN     = True
@@ -248,7 +248,7 @@ if __name__ == "__main__":
 
     fig.savefig(
         OUTPUT_DIR / "neon-seasonal-mosquito-weather-timeseries.png",
-        dpi=300,
+        dpi=600,
         bbox_inches="tight")
 
     plt.show()
