@@ -10,6 +10,15 @@ FIGURE_WIDTH = 18
 AXIS_LABEL_SIZE = 18
 TICK_LABEL_SIZE = 15
 
+MOS_COLOR = "#6A3D9A"
+MOS_LINE_COLOR = "#B59ACE"
+TEMP_COLOR = "#D55E00"
+HUMIDITY_COLOR = "#009E73"
+PRECIP_COLOR = "#08306B"
+DAILY_COLOR = "#B5B5B5"
+MISSING_COLOR = "#DDDDDD"
+YEAR_COLOR = "#000000"
+
 TEMP     = True
 PRECIP   = True
 HUMIDITY = True
@@ -94,8 +103,8 @@ def addYearGuides(ax, startYear: int, endYear: int):
     for year in range(startYear + 1, endYear + 1):
         ax.axvline(
             pd.Timestamp(f"{year}-01-01"),
-            linewidth=0.8,
-            color="0.83", zorder=0)
+            linewidth=0.6,
+            color=YEAR_COLOR, zorder=0)
 
 
 def makeFigure(envData: pd.DataFrame, mosData: pd.DataFrame):
@@ -130,15 +139,14 @@ def makeFigure(envData: pd.DataFrame, mosData: pd.DataFrame):
             yearData["eventStart"],
             yearData["abundance24h"],
             linewidth=1.0,
-            alpha=0.7,
-            color="0.55")
+            color=MOS_LINE_COLOR)
 
     axMos.scatter(
         mosData["eventStart"],
         mosData["abundance24h"],
-        s=26,
+        s=32,
         zorder=3,
-        color="0.10")
+        color=MOS_COLOR)
 
     if USE_LOG_ABUNDANCE:
         axMos.set_yscale("symlog", linthresh=10)
@@ -158,15 +166,14 @@ def makeFigure(envData: pd.DataFrame, mosData: pd.DataFrame):
             envData["date"],
             envData["tempMean"],
             linewidth=0.8,
-            alpha=0.65,
-            color="0.55")
+            color=DAILY_COLOR)
 
         if SHOW_TEMP_ROLLING_MEAN:
             axTemp.plot(
                 envData["date"],
                 envData["tempMeanRolling"],
-                linewidth=1.5,
-                color="0.10")
+                linewidth=1.8,
+                color=TEMP_COLOR)
 
         axTemp.set_ylabel("Temperature\n(°C)")
 
@@ -180,15 +187,14 @@ def makeFigure(envData: pd.DataFrame, mosData: pd.DataFrame):
             envData["date"],
             envData["rhMean"],
             linewidth=0.8,
-            alpha=0.65,
-            color="0.55")
+            color=DAILY_COLOR)
 
         if SHOW_HUMIDITY_ROLLING_MEAN:
             axHumidity.plot(
                 envData["date"],
                 envData["rhMeanRolling"],
-                linewidth=1.5,
-                color="0.10")
+                linewidth=1.8,
+                color=HUMIDITY_COLOR)
 
         axHumidity.set_ylabel("Relative\nhumidity (%)")
 
@@ -209,15 +215,14 @@ def makeFigure(envData: pd.DataFrame, mosData: pd.DataFrame):
         halfDay = pd.Timedelta(hours=12)
         for start, end in zip(starts, ends):
             axPrecip.axvspan(start - halfDay, end + halfDay,
-                             facecolor="0.86", edgecolor="none", zorder=-1)
+                             facecolor=MISSING_COLOR, edgecolor="none", zorder=-1)
 
         axPrecip.bar(
             envData.loc[validPrecip, "date"],
             envData.loc[validPrecip, "precipBulk"],
             width=1.0,
             align="center",
-            color="0.34",
-            alpha=0.95)
+            color=PRECIP_COLOR)
 
         axPrecip.set_ylabel("Precipitation\n(mm)")
 
