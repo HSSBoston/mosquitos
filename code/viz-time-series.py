@@ -256,9 +256,6 @@ if __name__ == "__main__":
     envDf, mosDf = readInputData()
     fig = makeFigure(envDf, mosDf)
 
-    fig.savefig(
-        OUTPUT_DIR / "neon-seasonal-mosquito-weather-timeseries.png",
-        dpi=600)
-    fig.savefig(OUTPUT_DIR / "neon-seasonal-mosquito-weather-timeseries.pdf")
-
+    fig.savefig(OUTPUT_DIR / "neon-seasonal-mosquito-weather-timeseries.png",
+                dpi=600)
     plt.show()
