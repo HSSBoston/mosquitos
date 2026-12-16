@@ -1,5 +1,3 @@
-"""Generate Figure 3 and export the full-period regression results."""
-
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
