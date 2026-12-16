@@ -109,5 +109,4 @@ if __name__ == "__main__":
                               index=False, encoding="utf-8-sig")
     fig = makeFigure(tableDf, sampleSizes)
     fig.savefig(OUTPUT_DIR / "Figure-4.png", dpi=600)
-    fig.savefig(OUTPUT_DIR / "Figure-4.pdf")
     plt.show()
