@@ -62,7 +62,8 @@ def makeFigure(table, sampleSizes):
                       vmin=-1 if hasNegative else 0, vmax=1)
 
     ax.set_xticks(range(cols), table.columns, fontsize=LABEL_SIZE, weight="bold")
-    ax.set_yticks(range(rows), table.index, fontsize=LABEL_SIZE, weight="bold")
+    modelLabels = [name.replace(" ", "") for name in table.index]
+    ax.set_yticks(range(rows), modelLabels, fontsize=LABEL_SIZE, weight="bold")
     ax.xaxis.tick_top()
     ax.tick_params(axis="x", length=0, pad=32)
     ax.tick_params(axis="y", length=0, pad=23)
