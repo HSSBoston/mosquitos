@@ -1,4 +1,3 @@
-"""Figure 5. Plot pooled leave-one-year-out correlations from the saved CSV."""
 import matplotlib.pyplot as plt
 import pandas as pd
 

@@ -1,4 +1,3 @@
-"""Shared single-column heatmaps for the seasonal and validation analyses."""
 import matplotlib.pyplot as plt
 import numpy as np
 
