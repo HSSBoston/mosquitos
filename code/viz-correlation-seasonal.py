@@ -20,9 +20,14 @@ MODEL_COLORS = {
     "T": "#D55E00", "H": "#009E73", "P": "#08306B",
     "T + H": "#977000", "T + P": "#A33665", "T + H + P": "#6A3D9A",
 }
-FIGURE_SIZE = (12, 6.3)
-LABEL_SIZE = 16
-VALUE_SIZE = 17
+# Single-column manuscript layout.
+FIGURE_SIZE = (12, 7.65)
+HEADER_SIZE = 22
+SAMPLE_SIZE = 22
+MODEL_SIZE = 29
+VALUE_SIZE = 28
+SCALE_TICK_SIZE = 24
+SCALE_LABEL_SIZE = 28
 
 
 def compareSeasons(envData, mosData):
@@ -52,7 +57,7 @@ def getCorrelationTable(summary):
 
 def makeFigure(table, sampleSizes):
     fig, ax = plt.subplots(figsize=FIGURE_SIZE)
-    fig.subplots_adjust(left=0.18, right=0.875, bottom=0.045, top=0.84)
+    fig.subplots_adjust(left=0.19, right=0.847, bottom=0.04, top=0.862)
     values = table.to_numpy()
     rows, cols = values.shape
     # Preserve signed correlations if later data include negative values.
@@ -61,24 +66,24 @@ def makeFigure(table, sampleSizes):
                       cmap="RdBu" if hasNegative else "Blues",
                       vmin=-1 if hasNegative else 0, vmax=1)
 
-    ax.set_xticks(range(cols), table.columns, fontsize=LABEL_SIZE, weight="bold")
+    ax.set_xticks(range(cols), table.columns, fontsize=HEADER_SIZE, weight="bold")
     modelLabels = [name.replace(" ", "") for name in table.index]
-    ax.set_yticks(range(rows), modelLabels, fontsize=LABEL_SIZE, weight="bold")
+    ax.set_yticks(range(rows), modelLabels, fontsize=MODEL_SIZE, weight="bold")
     ax.xaxis.tick_top()
-    ax.tick_params(axis="x", length=0, pad=32)
-    ax.tick_params(axis="y", length=0, pad=23)
+    ax.tick_params(axis="x", length=0, pad=42)
+    ax.tick_params(axis="y", length=0, pad=28)
     for j, period in enumerate(table.columns):
         ax.text(j, 1.025, f"n = {sampleSizes[period]}",
                 transform=ax.get_xaxis_transform(), ha="center", va="bottom",
-                fontsize=LABEL_SIZE - 2, color="#364352")
+                fontsize=SAMPLE_SIZE, color="#364352")
 
     for i, model in enumerate(table.index):
-        ax.scatter(-0.022, i, transform=ax.get_yaxis_transform(), clip_on=False,
-                   s=90, color=MODEL_COLORS[model], edgecolors="none")
+        ax.scatter(-0.025, i, transform=ax.get_yaxis_transform(), clip_on=False,
+                   s=195, color=MODEL_COLORS[model], edgecolors="none")
         for j, value in enumerate(values[i]):
             color = "white" if abs(value) >= 0.62 else "#101C2C"
             ax.text(j, i, f"{value:.3f}", ha="center", va="center",
-                    fontsize=VALUE_SIZE, color=color)
+                    fontsize=VALUE_SIZE, weight="bold", color=color)
 
     for x in np.arange(0.5, cols - 1):
         ax.axvline(x, color="white", linewidth=2)
@@ -87,11 +92,12 @@ def makeFigure(table, sampleSizes):
     for spine in ax.spines.values():
         spine.set_visible(False)
 
-    cax = fig.add_axes([0.90, 0.045, 0.018, 0.795])
+    cax = fig.add_axes([0.866, ax.get_position().y0, 0.021, ax.get_position().height])
     bar = fig.colorbar(image, cax=cax)
+    bar.set_ticks(np.linspace(-1 if hasNegative else 0, 1, 6))
     bar.outline.set_visible(False)
-    bar.ax.tick_params(labelsize=LABEL_SIZE - 3, length=0, pad=5)
-    bar.set_label("Spearman’s ρ", fontsize=LABEL_SIZE, labelpad=8)
+    bar.ax.tick_params(labelsize=SCALE_TICK_SIZE, length=0, pad=5)
+    bar.set_label("Spearman’s ρ", fontsize=SCALE_LABEL_SIZE, labelpad=6)
     return fig
 
 
