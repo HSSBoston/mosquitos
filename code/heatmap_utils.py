@@ -1,21 +1,25 @@
 import matplotlib.pyplot as plt
 import numpy as np
-
 from regression_utils import MODEL_SPECS
 
 # Inclusive start and end months, repeated each year.
 SEASON_SPECS = [
     ("Full period", 1, 12),
-    ("May–Sep",    5,  9),
-    ("Jun–Sep",    6,  9),
-    ("Jun–Aug",    6,  8),
+    ("May–Sep",     5,  9),
+    ("Jun–Sep",     6,  9),
+    ("Jun–Aug",     6,  8),
 ]
 
 # Markers match Figure 3. Cell shading represents Spearman's rho only.
 MODEL_COLORS = {
-    "T": "#D55E00", "H": "#009E73", "P": "#08306B",
-    "T + H": "#977000", "T + P": "#A33665", "T + H + P": "#6A3D9A",
+    "T": "#D55E00",
+    "H": "#009E73",
+    "P": "#08306B",
+    "T + H": "#977000",
+    "T + P": "#A33665",
+    "T + H + P": "#6A3D9A",
 }
+
 # Single-column manuscript layout.
 FIGURE_SIZE = (12, 7.65)
 HEADER_SIZE = 22

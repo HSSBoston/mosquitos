@@ -146,9 +146,7 @@ def standardizeColumn(data: pd.Series):
     standardDeviation = data.std()
 
     if pd.isna(standardDeviation) or standardDeviation == 0:
-        raise ValueError(
-            f"Cannot standardize {data.name}: "
-            "standard deviation is zero or missing.")
+        raise ValueError(f"Cannot standardize {data.name}: standard deviation is zero or missing.")
 
     return (data - data.mean()) / standardDeviation
 
