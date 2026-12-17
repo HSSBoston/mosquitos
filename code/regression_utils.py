@@ -17,24 +17,12 @@ MOS_FILE = OUTPUT_DIR / "neon-mos-abundance-by-event-multiple-mo.csv"
 
 # Model predictors are listed in coefficient order after the intercept.
 MODEL_SPECS = [
-    ("T",
-     ["zTemp"]),
-
-    ("H",
-     ["zHumidity"]),
-
-    ("P",
-     ["zPrecip"]),
-
-    ("T + H",
-     ["zTemp", "zHumidity", "tempHumidity"]),
-
-    ("T + P",
-     ["zTemp", "zPrecip", "tempPrecip"]),
-
-    ("T + H + P",
-     ["zTemp", "zHumidity", "zPrecip",
-      "tempHumidity", "tempPrecip"])
+    ("T",         ["zTemp"]),
+    ("H",         ["zHumidity"]),
+    ("P",         ["zPrecip"]),
+    ("T + H",     ["zTemp", "zHumidity", "tempHumidity"]),
+    ("T + P",     ["zTemp", "zPrecip", "tempPrecip"]),
+    ("T + H + P", ["zTemp", "zHumidity", "zPrecip", "tempHumidity", "tempPrecip"])
 ]
 
 TERM_LABELS = {
@@ -233,10 +221,7 @@ def fitModels(analysisData: pd.DataFrame):
             has_constant="add"
         )
 
-        model = sm.OLS(
-            responseData,
-            xData
-        ).fit()
+        model = sm.OLS(responseData, xData).fit()
 
         fittedValues = model.fittedvalues
 
@@ -247,11 +232,7 @@ def fitModels(analysisData: pd.DataFrame):
             fittedValues
         )
 
-        rmse = np.sqrt(
-            np.mean(
-                (responseData - fittedValues) ** 2
-            )
-        )
+        rmse = np.sqrt( np.mean( (responseData - fittedValues) ** 2 ))
 
         confidenceIntervals = model.conf_int()
 
