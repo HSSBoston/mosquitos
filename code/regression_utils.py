@@ -1,5 +1,4 @@
 from pathlib import Path
-
 import numpy as np
 import pandas as pd
 from scipy.stats import spearmanr
@@ -13,7 +12,6 @@ OUTPUT_DIR = PRJ_DIR / "output"
 
 ENV_FILE = OUTPUT_DIR / "neon-environment-by-day.csv"
 MOS_FILE = OUTPUT_DIR / "neon-mos-abundance-by-event-multiple-mo.csv"
-
 
 # Model predictors are listed in coefficient order after the intercept.
 MODEL_SPECS = [
@@ -167,42 +165,23 @@ def getAnalysisData(mosData: pd.DataFrame):
     ).copy()
 
     # Response transformation.
-    analysisData["logAbundance"] = np.log10(
-        analysisData["abundance24h"] + 1
-    )
+    analysisData["logAbundance"] = np.log10( analysisData["abundance24h"] + 1 )
 
     # Precipitation transformation before standardization.
     if (analysisData["precipSum14d"] < 0).any():
         raise ValueError("Negative precipitation values found.")
 
-    analysisData["logPrecip"] = np.log10(
-        analysisData["precipSum14d"] + 1
-    )
+    analysisData["logPrecip"] = np.log10( analysisData["precipSum14d"] + 1 )
 
     # Standardize the three environmental predictors.
-    analysisData["zTemp"] = standardizeColumn(
-        analysisData["tempMean7d"]
-    )
-
-    analysisData["zHumidity"] = standardizeColumn(
-        analysisData["rhMean7d"]
-    )
-
-    analysisData["zPrecip"] = standardizeColumn(
-        analysisData["logPrecip"]
-    )
+    analysisData["zTemp"]     = standardizeColumn( analysisData["tempMean7d"] )
+    analysisData["zHumidity"] = standardizeColumn( analysisData["rhMean7d"] )
+    analysisData["zPrecip"]   = standardizeColumn( analysisData["logPrecip"] )
 
     # Interaction terms are formed after standardization.
-    analysisData["tempHumidity"] = (
-        analysisData["zTemp"]
-        * analysisData["zHumidity"]
-    )
-
-    analysisData["tempPrecip"] = (
-        analysisData["zTemp"]
-        * analysisData["zPrecip"]
-    )
-
+    analysisData["tempHumidity"] = analysisData["zTemp"] * analysisData["zHumidity"]
+    analysisData["tempPrecip"]   = analysisData["zTemp"] * analysisData["zPrecip"]
+    
     return analysisData
 
 
