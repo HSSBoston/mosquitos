@@ -31,11 +31,15 @@ def getCorrelationTable(summary, valueColumn):
     models = [name for name, _ in MODEL_SPECS]
     periods = [name for name, _, _ in SEASON_SPECS]
     rows = summary.loc[summary["model"].isin(models) & summary["period"].isin(periods)]
+    
     table = rows.pivot(index="model", columns="period", values=valueColumn)
     table = table.reindex(index=models, columns=periods)
+    
     if not table.abs().le(1).all().all():
         raise ValueError("Expected one valid correlation per model and period.")
+    
     sizes = rows.groupby("period")["n"]
+    
     if rows["n"].isna().any() or not sizes.nunique().eq(1).all():
         raise ValueError("All six models must use the same sample size per period.")
     return table, sizes.first().reindex(periods)
@@ -56,6 +60,7 @@ def makeFigure(table, sampleSizes):
     ax.xaxis.tick_top()
     ax.tick_params(axis="x", length=0, pad=42)
     ax.tick_params(axis="y", length=0, pad=28)
+    
     for j, period in enumerate(table.columns):
         ax.text(j, 1.025, f"n = {sampleSizes[period]}",
                 transform=ax.get_xaxis_transform(), ha="center", va="bottom",
