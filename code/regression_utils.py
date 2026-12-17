@@ -215,25 +215,14 @@ def fitModels(analysisData: pd.DataFrame):
     responseData = analysisData["logAbundance"]
 
     for modelName, predictorColumns in MODEL_SPECS:
-
-        xData = sm.add_constant(
-            analysisData[predictorColumns],
-            has_constant="add"
-        )
-
+        xData = sm.add_constant(analysisData[predictorColumns], has_constant="add")
         model = sm.OLS(responseData, xData).fit()
-
         fittedValues = model.fittedvalues
 
         # Spearman correlation between observed mosquito abundance
         # and the model's fitted score.
-        rho, _ = spearmanr(
-            observedData,
-            fittedValues
-        )
-
+        rho, _ = spearmanr(observedData, fittedValues)
         rmse = np.sqrt( np.mean( (responseData - fittedValues) ** 2 ))
-
         confidenceIntervals = model.conf_int()
 
         summaryRow = {
