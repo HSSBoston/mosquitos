@@ -251,20 +251,11 @@ def fitModels(analysisData: pd.DataFrame):
             else:
                 termName = TERM_LABELS[coefficientName]
 
-            summaryRow[f"{betaName}Term"] = termName
-            summaryRow[betaName] = model.params[coefficientName]
-
-            summaryRow[f"{betaName}CiLow"] = (
-                confidenceIntervals.loc[coefficientName, 0]
-            )
-
-            summaryRow[f"{betaName}CiHigh"] = (
-                confidenceIntervals.loc[coefficientName, 1]
-            )
-
-            summaryRow[f"{betaName}PValue"] = (
-                model.pvalues[coefficientName]
-            )
+            summaryRow[f"{betaName}Term"]   = termName
+            summaryRow[betaName]            = model.params[coefficientName]
+            summaryRow[f"{betaName}CiLow"]  = confidenceIntervals.loc[coefficientName, 0]
+            summaryRow[f"{betaName}CiHigh"] = confidenceIntervals.loc[coefficientName, 1]
+            summaryRow[f"{betaName}PValue"] = model.pvalues[coefficientName]
 
             coefficientRows.append({
                 "model":       modelName,
