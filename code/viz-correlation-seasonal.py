@@ -1,11 +1,7 @@
 import matplotlib.pyplot as plt
 import pandas as pd
 
-from regression_utils import (
-    OUTPUT_DIR, readInputData, addLagVariables,
-    getAnalysisData, fitModels,
-)
-
+from regression_utils import OUTPUT_DIR, readInputData, addLagVariables, getAnalysisData, fitModels
 from heatmap_utils import SEASON_SPECS, getCorrelationTable, makeFigure, saveFigure
 
 
@@ -39,6 +35,7 @@ if __name__ == "__main__":
                "rSquared", "adjustedRSquared", "rmse"]
     summaryDf[columns].to_csv(OUTPUT_DIR / "seasonal-model-comparison.csv",
                               index=False, encoding="utf-8-sig")
+    
     fig = makeFigure(tableDf, sampleSizes)
     saveFigure(fig, OUTPUT_DIR, 4)
     plt.show()
